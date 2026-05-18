@@ -1,0 +1,58 @@
+<!-- 首页 - 登录 & 选星座 -->
+<view class="container">
+
+  <!-- 欢迎页 -->
+  <view wx:if="{{step === 'welcome'}}" class="welcome">
+    <view class="logo">💥</view>
+    <view class="title">我 丢</view>
+    <view class="subtitle">投掷对战 · 滑稽解压</view>
+    <button class="btn-primary" bindtap="handleLogin">微信登录</button>
+  </view>
+
+  <!-- 选性别 -->
+  <view wx:if="{{step === 'choose_gender'}}" class="choose fade-in">
+    <view class="step-title">选择你的性别</view>
+    <view class="gender-row">
+      <view class="gender-card" data-gender="male" bindtap="chooseGender">
+        <view class="gender-icon">👦</view>
+        <view>男</view>
+      </view>
+      <view class="gender-card" data-gender="female" bindtap="chooseGender">
+        <view class="gender-icon">👧</view>
+        <view>女</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 选星座 -->
+  <view wx:if="{{step === 'choose_zodiac'}}" class="choose fade-in">
+    <view class="step-title">选择你的星座</view>
+    <view class="zodiac-grid">
+      <view wx:for="{{zodiacs}}" wx:key="name"
+            class="zodiac-card" style="border-color: {{item.color}}"
+            data-index="{{index}}" bindtap="chooseZodiac">
+        <view class="zodiac-icon">{{item.icon}}</view>
+        <view class="zodiac-name">{{item.name}}</view>
+        <view class="zodiac-tagline">{{item.tagline}}</view>
+        <view class="zodiac-nicks">{{item.nickMale}} · {{item.nickFemale}}</view>
+        <view class="zodiac-skill">{{item.skill}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 完成 -->
+  <view wx:if="{{step === 'done'}}" class="choose fade-in">
+    <view class="done-icon">🎉</view>
+    <view wx:if="{{zodiac}}" class="done-info">
+      <text class="zodiac-big">{{zodiac.icon}} {{zodiac.displayNick || zodiac.name}}</text>
+      <view class="zodiac-sub" wx:if="{{zodiac.tagline}}">{{zodiac.name}} · {{zodiac.tagline}}</view>
+      <view class="skill-tag" style="background: {{zodiac.color}}">
+        {{zodiac.skill}}
+      </view>
+    </view>
+    <button class="btn-primary" bindtap="enterLobby">开始游戏</button>
+    <view class="done-hint">要换星座或性别（例如测水瓶女关键帧），可重新选角</view>
+    <button class="btn-secondary done-reset" bindtap="resetCharacter">重新选择角色</button>
+  </view>
+
+</view>

@@ -1,0 +1,36 @@
+<!--
+此文件为开发者工具生成，生成时间: 2026/5/16上午11:14:48
+使用方法：
+在 /Users/apple/IdeaProjects/hurlAnything/miniprogram/pages/index/index.wxml 引入模板
+
+```
+<import src="index.skeleton.wxml"/>
+<template is="skeleton" wx:if="{{loading}}" />
+```
+
+在 /Users/apple/IdeaProjects/hurlAnything/miniprogram/pages/index/index.wxss 中引入样式
+```
+@import "./index.skeleton.wxss";
+```
+
+更多详细信息可以参考文档：https://developers.weixin.qq.com/miniprogram/dev/devtools/skeleton.html
+-->
+<template name="skeleton">
+  <view class="sk-container">
+    <view class="container">
+      <view class="choose fade-in">
+        <view class="done-icon sk-transparent sk-text-14-2857-220 sk-text" style="background-position-x: 50%;">🎉</view>
+        <view class="done-info">
+          <text class="zodiac-big sk-transparent sk-text-14-2857-277 sk-text" style="background-position-x: 50%;">♒ 水水桑内</text>
+          <view class="zodiac-sub sk-transparent sk-text-14-2857-177 sk-text" style="background-position-x: 50%;">水瓶座 · 疯批脑洞</view>
+          <view class="skill-tag sk-transparent sk-text-14-2857-134 sk-text" style="background: 50% rgb(0, 250, 154);">
+            水花四溅
+          </view>
+        </view>
+        <button class="btn-primary sk-transparent sk-pseudo sk-pseudo-circle sk-image">开始游戏</button>
+        <view class="done-hint sk-transparent sk-text-16-6667-584 sk-text" style="background-position-x: 50%;">要换星座或性别（例如测水瓶女关键帧），可重新选角</view>
+        <button class="btn-secondary done-reset sk-transparent sk-button sk-pseudo sk-pseudo-circle">重新选择角色</button>
+      </view>
+    </view>
+  </view>
+</template>

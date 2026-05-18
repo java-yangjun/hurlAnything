@@ -1,0 +1,103 @@
+/* ========================================
+   我丢 - 全局样式（参考 visual-spec v1.0）
+   ======================================== */
+
+/* 色彩变量 */
+page {
+  --primary: #FF6B35;      /* 活力橙 */
+  --bg-yellow: #FFD93D;    /* 憨憨黄 */
+  --success: #6BCB77;      /* 搞怪绿 */
+  --danger: #FF4757;       /* 警告红 */
+  --info: #4ECDC4;         /* 冷静蓝 */
+  --text-dark: #4A4A4A;    /* 深灰文字 */
+  --bg-light: #F5F5F5;     /* 浅灰背景 */
+
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+  background-color: var(--bg-yellow);
+  color: var(--text-dark);
+  font-size: 28rpx;
+  box-sizing: border-box;
+}
+
+/* 通用按钮 */
+.btn-primary {
+  background: linear-gradient(135deg, #FF6B35, #FF8C42);
+  color: #fff;
+  border-radius: 40rpx;
+  padding: 20rpx 60rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  border: none;
+  text-align: center;
+  display: inline-block;
+}
+
+.btn-primary:active {
+  transform: scale(0.95);
+  opacity: 0.85;
+}
+
+.btn-secondary {
+  background: #fff;
+  color: var(--primary);
+  border: 2rpx solid var(--primary);
+  border-radius: 40rpx;
+  padding: 18rpx 56rpx;
+  font-size: 32rpx;
+  text-align: center;
+}
+
+/* 卡片 */
+.card {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin: 20rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.08);
+}
+
+/* 血条 */
+.hp-bar {
+  width: 200rpx;
+  height: 20rpx;
+  border-radius: 10rpx;
+  background: #eee;
+  overflow: hidden;
+}
+
+.hp-bar-fill {
+  height: 100%;
+  border-radius: 10rpx;
+  transition: width 0.3s ease;
+}
+
+.hp-bar-fill.safe   { background: var(--success); }
+.hp-bar-fill.warn   { background: var(--bg-yellow); }
+.hp-bar-fill.danger { background: var(--danger); }
+
+/* 数字字体 */
+.score-num, .damage-num, .gold-num {
+  font-family: "DIN Alternate", "Helvetica Neue", sans-serif;
+  font-weight: bold;
+}
+
+/* 动画 */
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  25%     { transform: translateX(-10rpx); }
+  75%     { transform: translateX(10rpx); }
+}
+
+.shake {
+  animation: shake 0.3s ease-in-out;
+}
+
+@keyframes bounceIn {
+  0%   { transform: scale(0); opacity: 0; }
+  60%  { transform: scale(1.2); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.bounce-in {
+  animation: bounceIn 0.5s ease-out;
+}

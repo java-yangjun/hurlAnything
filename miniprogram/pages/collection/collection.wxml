@@ -1,0 +1,56 @@
+<!-- 投掷物收藏 + 出战配置 -->
+<view class="container">
+  <view class="loadout-bar card">
+    <view class="loadout-title">当前出战（5）</view>
+    <view class="loadout-slots">
+      <view
+        wx:for="{{loadoutPreview}}"
+        wx:key="id"
+        class="loadout-slot"
+        data-i="{{index}}"
+        bindtap="removeSlot"
+      >
+        <text class="loadout-emoji">{{item.name}}</text>
+        <view class="loadout-x">×</view>
+      </view>
+    </view>
+    <view class="loadout-actions">
+      <button class="btn-mini" size="mini" bindtap="resetLoadout">恢复默认</button>
+      <button class="btn-mini primary" size="mini" bindtap="saveAndBack">保存并返回</button>
+    </view>
+    <view class="loadout-tip">点库存卡片加入出战；点出战格可移除（至少 1 件）。未满 5 件时保存会用默认补齐。</view>
+  </view>
+
+  <view class="filter-bar">
+    <view class="filter-item {{filter === 'all' ? 'active' : ''}}" data-type="all" bindtap="filterItems">全部</view>
+    <view class="filter-item {{filter === '系统' ? 'active' : ''}}" data-type="系统" bindtap="filterItems">系统</view>
+    <view class="filter-item {{filter === 'NPC' ? 'active' : ''}}" data-type="NPC" bindtap="filterItems">NPC</view>
+    <view class="filter-item {{filter === 'UGC' ? 'active' : ''}}" data-type="UGC" bindtap="filterItems">玩家创作</view>
+  </view>
+
+  <view class="item-list">
+    <view
+      wx:for="{{catalog}}"
+      wx:key="id"
+      wx:if="{{filter === 'all' || item.type === filter}}"
+      class="item-card card"
+      data-id="{{item.id}}"
+      bindtap="addToLoadout"
+    >
+      <view class="item-icon">{{item.name}}</view>
+      <view class="item-info">
+        <view class="item-name">{{item.label || item.name}}</view>
+        <view class="item-desc">{{item.desc || '点击加入出战栏'}}</view>
+      </view>
+      <view class="item-right">
+        <view class="item-dmg">-{{item.damage}}</view>
+        <view class="item-type">{{item.type}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="create-btn card" bindtap="goUGCCreate">
+    <view class="create-icon">＋</view>
+    <view>创作新投掷物</view>
+  </view>
+</view>

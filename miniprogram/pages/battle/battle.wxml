@@ -1,0 +1,119 @@
+<!-- 对战：丢沙包式回合制攻防轮换 + 帧动画（v2.4 HUD瘦身重构） -->
+<view class="battle-container">
+
+  <!-- 单行HUD：对手HP | 回合/计时 | 玩家HP（替代原来3个独立栏） -->
+  <view class="top-hud" wx:if="{{!gameOver}}">
+    <view class="hud-side hud-left">
+      <text class="hud-name">{{enemy.name}}</text>
+      <view class="hud-hp-outer">
+        <view class="hud-hp-inner {{enemy.hp / enemy.maxHp > 0.5 ? 'safe' : enemy.hp / enemy.maxHp > 0.25 ? 'warn' : 'danger'}}"
+              style="width: {{enemy.hp / enemy.maxHp * 100}}%"></view>
+      </view>
+      <text class="hud-hp-text">{{enemy.hp}}</text>
+    </view>
+
+    <view class="hud-center">
+      <text class="hud-round">R{{round}}</text>
+      <text class="hud-timer {{!autoBattle && timer <= 10 ? 'urgent' : ''}}">{{autoBattle ? '∞' : timer + 's'}}</text>
+      <text class="hud-action {{phase}}">{{actionLabel}}</text>
+    </view>
+
+    <view class="hud-side hud-right">
+      <text class="hud-hp-text">{{player.hp}}</text>
+      <view class="hud-hp-outer">
+        <view class="hud-hp-inner {{player.hp / player.maxHp > 0.5 ? 'safe' : player.hp / player.maxHp > 0.25 ? 'warn' : 'danger'}}"
+              style="width: {{player.hp / player.maxHp * 100}}%"></view>
+      </view>
+      <text class="hud-name">{{player.name}}</text>
+    </view>
+  </view>
+
+  <!-- 大乐斗式：自动战斗（随机武器、无需手选） -->
+  <view class="auto-battle-strip" wx:if="{{autoBattle && !gameOver}}">
+    <text class="auto-battle-tag">自动</text>
+    <text class="auto-battle-line">{{actionLabel}}</text>
+  </view>
+
+  <!-- 舞台：真实背景 + 双角色固定站位 -->
+  <view class="stage {{stagePulse ? 'stage-hit-pulse' : ''}}">
+    <!-- 真实战斗背景图 -->
+    <image class="stage-bg-img" src="../../images/battle/battle_background.jpg" mode="aspectFill" />
+
+    <!-- 战斗气泡 -->
+    <view wx:if="{{comic.show}}" class="comic-bubble comic-bubble-{{comic.side}}">{{comic.text}}</view>
+
+    <!-- 伤害飘字 -->
+    <view
+      wx:if="{{hitFloater.show}}"
+      class="hit-floater {{hitFloater.strong ? 'hit-floater-strong' : ''}} hit-floater-{{hitFloater.align}}"
+    >-{{hitFloater.value}}</view>
+
+    <!-- 左侧角色站位（玩家） -->
+    <view class="char-spot char-spot-left">
+      <view class="char-root char-root-player">
+        <view class="char-shadow"></view>
+        <view class="char-pin-inner char-pin-player-inner" style="border-color: {{player.accent}}">
+          <view class="char-pose char-pose-{{playerPose}}">
+            <image wx:if="{{playerStageSrc}}" class="char-img" src="{{playerStageSrc}}" mode="widthFix" />
+            <text wx:else class="char-emoji">{{player.icon}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="char-name-tag">{{player.name}}</view>
+    </view>
+
+    <!-- 右侧角色站位（对手） -->
+    <view class="char-spot char-spot-right">
+      <view class="char-root char-root-enemy">
+        <view class="char-shadow"></view>
+        <view class="char-pin-inner char-pin-enemy-inner" style="border-color: {{enemy.accent}}">
+          <view class="char-pose char-pose-{{enemyPose}}">
+            <image wx:if="{{enemyStageSrc}}" class="char-img char-img-flip" src="{{enemyStageSrc}}" mode="widthFix" />
+            <text wx:else class="char-emoji char-emoji-flip">{{enemy.icon}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="char-name-tag">{{enemy.name}}</view>
+    </view>
+
+    <!-- 投掷物飞行 -->
+    <view wx:if="{{flying.active}}" class="projectile {{flying.fromLeft ? 'from-left' : 'from-right'}} trajectory-{{flying.flightKind}}">
+      <image wx:if="{{flying.img}}" class="projectile-img" src="{{flying.img}}" mode="aspectFit" />
+      <text wx:else class="projectile-text">{{flying.icon}}</text>
+    </view>
+
+    <!-- Canvas 命中粒子特效 -->
+    <canvas type="2d" id="hitCanvas" class="hit-canvas"></canvas>
+  </view>
+
+  <!-- 投掷物选择栏（手动模式；自动战斗隐藏） -->
+  <view class="throw-bar" wx:if="{{!gameOver && isMyTurn && !autoBattle}}">
+    <view
+      wx:for="{{throwables}}"
+      wx:key="id"
+      class="throw-item {{selectedThrowable && selectedThrowable.id === item.id ? 'selected' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="selectThrowable"
+    >
+      <image wx:if="{{weaponImages[item.id]}}" class="throw-icon-img" src="{{weaponImages[item.id]}}" mode="aspectFit" />
+      <text wx:else class="throw-icon-emoji">{{item.icon}}</text>
+      <text class="throw-dmg">{{item.damage}}</text>
+    </view>
+    <view class="throw-btn {{selectedThrowable ? '' : 'disabled'}}" bindtap="throwItem">
+      <text class="throw-btn-text">丢</text>
+    </view>
+  </view>
+
+  <!-- 对战日志（单行滚动） -->
+  <scroll-view class="log-scroll" scroll-x wx:if="{{battleLog.length > 0}}">
+    <text wx:for="{{battleLog}}" wx:key="*this" class="log-item">{{item}}　</text>
+  </scroll-view>
+
+  <!-- 游戏结束 -->
+  <view wx:if="{{gameOver}}" class="game-over overlay">
+    <view class="result-icon">{{result === 'win' ? '🎉' : result === 'lose' ? '💔' : '🤝'}}</view>
+    <view class="result-text">{{result === 'win' ? '胜利！' : result === 'lose' ? '失败' : '平局'}}</view>
+    <view class="result-reward" wx:if="{{rewardHint}}">{{rewardHint}}</view>
+    <button class="btn-primary" bindtap="backToLobby">返回大厅</button>
+  </view>
+</view>

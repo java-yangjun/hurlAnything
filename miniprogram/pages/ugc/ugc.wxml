@@ -1,0 +1,47 @@
+<!-- UGC 创作页 -->
+<view class="container">
+
+  <view class="section">
+    <view class="section-title">投掷物名称</view>
+    <input class="input" placeholder="给你的投掷物取个名字" value="{{name}}" bindinput="onNameInput" maxlength="20"/>
+  </view>
+
+  <view class="section">
+    <view class="section-title">外观描述</view>
+    <textarea class="textarea" placeholder="描述你想创作的样子，AI会帮你生成，如：一只戴着墨镜的愤怒橙子" value="{{desc}}" bindinput="onDescInput" maxlength="200"/>
+  </view>
+
+  <!-- AI生成 -->
+  <view class="section">
+    <view class="section-title">生成方式</view>
+    <view class="gen-row">
+      <view class="gen-card {{isUploading ? 'loading' : ''}}" bindtap="generateImage">
+        <view class="gen-icon">🤖</view>
+        <view class="gen-label">AI 生成</view>
+        <view class="gen-desc">描述 → 出图</view>
+      </view>
+      <view class="gen-card" bindtap="uploadImage">
+        <view class="gen-icon">📷</view>
+        <view class="gen-label">本地上传</view>
+        <view class="gen-desc">相册选图</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 预览 -->
+  <view wx:if="{{imageUrl}}" class="section">
+    <view class="section-title">预览</view>
+    <image class="preview-img" src="{{imageUrl}}" mode="aspectFit"/>
+  </view>
+  <view wx:elif="{{name}}" class="section">
+    <view class="section-title">预览</view>
+    <view class="preview-fallback">🎨 {{name}}</view>
+  </view>
+
+  <!-- 提交 -->
+  <view class="submit-area">
+    <button class="btn-primary" bindtap="submitReview">提交到本地背包</button>
+    <view class="tip">演示版：写入本机存储，可在「投掷物」页加入出战；正式版将走云端审核。</view>
+  </view>
+
+</view>

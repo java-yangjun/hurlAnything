@@ -1,0 +1,82 @@
+<!-- 游戏大厅 -->
+<view class="container">
+
+  <view wx:if="{{!character}}" class="card need-login">
+    <view class="need-login-title">尚未创建角色</view>
+    <view class="need-login-desc">请先到首页完成微信登录与星座选择。</view>
+    <button class="btn-primary" bindtap="goIndex">去首页</button>
+  </view>
+
+  <!-- 顶部角色信息 -->
+  <view class="header card" wx:if="{{character}}">
+    <image wx:if="{{portraitUrl}}" class="char-avatar" src="{{portraitUrl}}" mode="aspectFill" />
+    <view wx:else class="char-icon">{{character.icon}}</view>
+    <view class="char-info">
+      <view class="char-name">{{character.displayNick || character.name}}</view>
+      <view class="char-tagline" wx:if="{{character.tagline}}">{{character.tagline}}</view>
+      <view class="skill-tag" style="background: {{character.color}}">{{character.skill}}</view>
+    </view>
+    <view class="header-right">
+      <view class="gold">🪙 {{gold}}</view>
+      <view class="rank">{{rankLabel}} · {{rankScore}} 分</view>
+      <view class="sub-stat">胜 {{wins}} / 负 {{losses}} · 闯关 {{chapterLevel}}</view>
+      <view class="header-link" bindtap="goChangeCharacter">切换角色</view>
+    </view>
+  </view>
+
+  <!-- 对战模式 -->
+  <block wx:if="{{character}}">
+  <view class="mode-section">
+    <view class="section-title">选择模式</view>
+
+    <view class="mode-card" bindtap="startMatch">
+      <view class="mode-icon">⚔️</view>
+      <view class="mode-info">
+        <view class="mode-name">1v1 对战</view>
+        <view class="mode-desc">本地演练 · 随机星座对手</view>
+      </view>
+      <view class="mode-arrow">→</view>
+    </view>
+
+    <view class="mode-card mode-card-subtle" bindtap="startMirror">
+      <view class="mode-icon">🪞</view>
+      <view class="mode-info">
+        <view class="mode-name">镜像对战</view>
+        <view class="mode-desc">双方同角色 · 测关键帧与受击</view>
+      </view>
+      <view class="mode-arrow">→</view>
+    </view>
+
+    <view class="mode-card" bindtap="startAI">
+      <view class="mode-icon">🤖</view>
+      <view class="mode-info">
+        <view class="mode-name">人机对战</view>
+        <view class="mode-desc">与AI对手切磋练习</view>
+      </view>
+      <view class="mode-arrow">→</view>
+    </view>
+
+    <view class="mode-card" bindtap="startChapter">
+      <view class="mode-icon">🏰</view>
+      <view class="mode-info">
+        <view class="mode-name">闯关模式</view>
+        <view class="mode-desc">章节1-3共20关</view>
+      </view>
+      <view class="mode-arrow">→</view>
+    </view>
+  </view>
+
+  <!-- 功能入口 -->
+  <view class="func-row">
+    <view class="func-item" bindtap="goCollection">
+      <view class="func-icon">🎒</view>
+      <view>投掷物</view>
+    </view>
+    <view class="func-item" bindtap="goUGC">
+      <view class="func-icon">🎨</view>
+      <view>创作</view>
+    </view>
+  </view>
+  </block>
+
+</view>

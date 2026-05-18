@@ -1,0 +1,28 @@
+# macOS
+.DS_Store
+
+# Python / 本地工具
+.venv-tts/
+__pycache__/
+*.pyc
+
+# 微信开发者工具个人配置（勿提交）
+miniprogram/project.private.config.json
+**/project.private.config.json
+
+# IDE
+.cursor/
+.vscode/
+.idea/
+
+# 参考工程（含独立 .git，体积大，非运行必需）
+FreedomLegend-reference/
+
+# 设计素材源文件（已打入 miniprogram/images，避免仓库过大）
+docs/material/
+docs/test/
+docs/blindBox/
+
+# 密钥
+.env
+*.secret.txt

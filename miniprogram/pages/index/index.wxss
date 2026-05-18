@@ -1,0 +1,59 @@
+/* 首页样式 */
+.container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40rpx;
+}
+.welcome { text-align: center; }
+.logo { font-size: 120rpx; margin-bottom: 20rpx; }
+.title { font-size: 72rpx; font-weight: bold; color: var(--primary); margin-bottom: 10rpx; }
+.subtitle { font-size: 28rpx; color: var(--text-dark); margin-bottom: 80rpx; opacity: 0.6; }
+
+.choose { width: 100%; }
+.step-title { font-size: 36rpx; font-weight: bold; text-align: center; margin-bottom: 40rpx; }
+.gender-row { display: flex; justify-content: center; gap: 40rpx; }
+.gender-card {
+  width: 200rpx; height: 200rpx; background: #fff; border-radius: 20rpx;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.1); font-size: 32rpx;
+}
+.gender-card:active { transform: scale(0.9); }
+.gender-icon { font-size: 60rpx; margin-bottom: 10rpx; }
+
+.zodiac-grid { display: flex; flex-wrap: wrap; gap: 16rpx; justify-content: center; }
+.zodiac-card {
+  width: 150rpx; min-height: 220rpx; background: #fff; border-radius: 16rpx;
+  border: 3rpx solid #ddd; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; padding: 10rpx;
+}
+.zodiac-card:active { transform: scale(0.92); }
+.zodiac-icon { font-size: 40rpx; }
+.zodiac-name { font-size: 24rpx; font-weight: bold; margin-top: 6rpx; }
+.zodiac-tagline { font-size: 18rpx; color: #666; text-align: center; line-height: 1.2; margin-top: 4rpx; }
+.zodiac-nicks { font-size: 18rpx; color: var(--primary); margin-top: 4rpx; }
+.zodiac-skill { font-size: 18rpx; color: #999; margin-top: 4rpx; text-align: center; }
+
+.done-icon { font-size: 100rpx; text-align: center; margin-bottom: 30rpx; }
+.done-info { text-align: center; margin-bottom: 60rpx; }
+.zodiac-big { font-size: 48rpx; font-weight: bold; }
+.zodiac-sub { font-size: 24rpx; color: #888; margin-top: 8rpx; }
+.skill-tag { display: inline-block; padding: 8rpx 24rpx; border-radius: 20rpx; color: #fff; font-size: 24rpx; margin-top: 16rpx; }
+
+.done-hint {
+  font-size: 22rpx;
+  color: #888;
+  text-align: center;
+  margin: 28rpx 0 16rpx;
+  line-height: 1.5;
+}
+.done-reset {
+  display: block;
+  width: 100%;
+  max-width: 520rpx;
+  margin: 0 auto;
+}
+
+.fade-in { animation: fadeIn 0.5s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20rpx); } to { opacity: 1; transform: translateY(0); } }
