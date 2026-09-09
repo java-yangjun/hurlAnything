@@ -33,6 +33,7 @@ App({
     chapterLevel: 1,
     customThrowables: [],
     wsConnected: false,
+    zodiacPkgReady: false,
     theme: {
       primary: '#FF6B35',
       bg: '#FFD93D',
@@ -46,6 +47,7 @@ App({
 
   onLaunch() {
     this.hydrateFromStorage();
+    this._preloadZodiacPackage();
     console.log('[我丢] 小游戏启动');
     wx.checkSession({
       success: () => this.autoLogin(),
@@ -140,5 +142,20 @@ App({
       this.globalData.currentCharacter = wx.getStorageSync('currentCharacter');
     }
     this.hydrateFromStorage();
+  },
+
+  /** 预下载星座立绘分包，避免选角/对战图裂 */
+  _preloadZodiacPackage() {
+    if (this.globalData.zodiacPkgReady) return;
+    wx.loadSubpackage({
+      name: 'zodiac',
+      success: () => {
+        this.globalData.zodiacPkgReady = true;
+        console.log('[我丢] 星座资源分包已就绪');
+      },
+      fail: (err) => {
+        console.warn('[我丢] 星座分包加载失败', err);
+      }
+    });
   }
 });

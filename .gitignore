@@ -18,6 +18,10 @@ miniprogram/project.private.config.json
 # 参考工程（含独立 .git，体积大，非运行必需）
 FreedomLegend-reference/
 
+# 角色备份勿打进小程序包
+miniprogram/**/_backup_v1/
+scripts/backups/
+
 # 设计素材源文件（已打入 miniprogram/images，避免仓库过大）
 docs/material/
 docs/test/

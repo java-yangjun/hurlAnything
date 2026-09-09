@@ -54,7 +54,10 @@
         <view class="char-shadow"></view>
         <view class="char-pin-inner char-pin-player-inner" style="border-color: {{player.accent}}">
           <view class="char-pose char-pose-{{playerPose}}">
-            <image wx:if="{{playerStageSrc}}" class="char-img" src="{{playerStageSrc}}" mode="widthFix" />
+            <view wx:if="{{playerStageSrcA}}" class="char-img-stack">
+              <image class="char-img char-img-layer {{playerStageActive === 'a' ? 'char-img-front' : 'char-img-back'}}" src="{{playerStageSrcA}}" mode="widthFix" />
+              <image class="char-img char-img-layer {{playerStageActive === 'b' ? 'char-img-front' : 'char-img-back'}}" src="{{playerStageSrcB}}" mode="widthFix" />
+            </view>
             <text wx:else class="char-emoji">{{player.icon}}</text>
           </view>
         </view>
@@ -68,7 +71,10 @@
         <view class="char-shadow"></view>
         <view class="char-pin-inner char-pin-enemy-inner" style="border-color: {{enemy.accent}}">
           <view class="char-pose char-pose-{{enemyPose}}">
-            <image wx:if="{{enemyStageSrc}}" class="char-img char-img-flip" src="{{enemyStageSrc}}" mode="widthFix" />
+            <view wx:if="{{enemyStageSrcA}}" class="char-img-stack char-img-stack-flip">
+              <image class="char-img char-img-layer {{enemyStageActive === 'a' ? 'char-img-front' : 'char-img-back'}}" src="{{enemyStageSrcA}}" mode="widthFix" />
+              <image class="char-img char-img-layer {{enemyStageActive === 'b' ? 'char-img-front' : 'char-img-back'}}" src="{{enemyStageSrcB}}" mode="widthFix" />
+            </view>
             <text wx:else class="char-emoji char-emoji-flip">{{enemy.icon}}</text>
           </view>
         </view>
@@ -77,9 +83,10 @@
     </view>
 
     <!-- 投掷物飞行 -->
-    <view wx:if="{{flying.active}}" class="projectile {{flying.fromLeft ? 'from-left' : 'from-right'}} trajectory-{{flying.flightKind}}">
-      <image wx:if="{{flying.img}}" class="projectile-img" src="{{flying.img}}" mode="aspectFit" />
-      <text wx:else class="projectile-text">{{flying.icon}}</text>
+    <view wx:if="{{flying.active}}" class="projectile {{flying.fromLeft ? 'from-left' : 'from-right'}} trajectory-{{flying.flightKind}} projectile-w-{{flying.weaponId}}">
+      <image wx:if="{{flying.img}}" class="projectile-img projectile-img-{{flying.weaponId}}" src="{{flying.img}}" mode="widthFix" />
+      <view wx:if="{{flying.weaponId === 'brick'}}" class="projectile-trail"></view>
+      <text wx:elif="{{!flying.img}}" class="projectile-text">{{flying.icon}}</text>
     </view>
 
     <!-- Canvas 命中粒子特效 -->

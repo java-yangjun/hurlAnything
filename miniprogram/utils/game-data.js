@@ -61,8 +61,8 @@ const ZODIAC_STATS = {
   pisces:     { hp: 900, atk: 60, def: 32, dodge: 0.38, hit: 0.68 }
 };
 
-/** 相对 pages 下各页目录 */
-const ZODIAC_IMG_PREFIX = '../../images/characters/zodiac';
+/** 星座立绘在分包 pkg-zodiac（主包体积优化） */
+const ZODIAC_IMG_PREFIX = '/pkg-zodiac/images/characters/zodiac';
 
 function zodiacAssetKeyFromCharacter(ch) {
   if (!ch) return 'aries';
@@ -132,6 +132,27 @@ function hasPoseExtra(gender, assetKey, pose) {
   return extras.includes(pose);
 }
 
+/** 待机循环帧序列（仅含实际存在的差分帧） */
+function getIdleFrameSequence(gender, assetKey) {
+  const seq = ['idle', 'idle1', 'idle2'];
+  return seq.filter(p => p === 'idle' || hasPoseExtra(gender, assetKey, p));
+}
+
+/** 预加载用：该角色所有舞台姿态 URL（去重） */
+function listStagePoseUrls(gender, assetKey) {
+  const poses = ['idle', 'idle1', 'idle2', 'prepare', 'attack', 'hit', 'win'];
+  const seen = new Set();
+  const out = [];
+  poses.forEach(p => {
+    const u = stagePoseUrlForZodiac(gender, assetKey, p);
+    if (!seen.has(u)) {
+      seen.add(u);
+      out.push(u);
+    }
+  });
+  return out;
+}
+
 function getStaticCatalog() {
   return THROWABLE_CATALOG.map(t => ({ ...t }));
 }
@@ -190,6 +211,8 @@ module.exports = {
   portraitUrlForZodiac,
   stagePoseUrlForZodiac,
   hasPoseExtra,
+  getIdleFrameSequence,
+  listStagePoseUrls,
   getStaticCatalog,
   getFullCatalog,
   resolveLoadoutFromIds,

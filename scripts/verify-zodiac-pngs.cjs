@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const root = path.join(__dirname, '..', 'miniprogram', 'images', 'characters', 'zodiac');
+const root = path.join(__dirname, '..', 'miniprogram', 'pkg-zodiac', 'images', 'characters', 'zodiac');
 const keys = [
   'aries',
   'taurus',

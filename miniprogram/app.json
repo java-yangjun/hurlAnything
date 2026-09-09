@@ -15,5 +15,24 @@
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json",
-  "lazyCodeLoading": "requiredComponents"
+  "lazyCodeLoading": "requiredComponents",
+  "subPackages": [
+    {
+      "root": "pkg-zodiac",
+      "name": "zodiac",
+      "pages": [
+        "pages/placeholder/placeholder"
+      ]
+    }
+  ],
+  "preloadRule": {
+    "pages/index/index": {
+      "network": "all",
+      "packages": ["zodiac"]
+    },
+    "pages/battle/battle": {
+      "network": "all",
+      "packages": ["zodiac"]
+    }
+  }
 }

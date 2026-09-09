@@ -6,6 +6,8 @@ const {
   zodiacAssetKeyFromCharacter,
   portraitUrlForZodiac,
   stagePoseUrlForZodiac,
+  getIdleFrameSequence,
+  listStagePoseUrls,
   randomPvpOpponentKey,
   ZODIAC_KEY_TO_ICON,
   ZODIAC_STATS
@@ -17,6 +19,10 @@ const ROUND_TIME = 30;       // 回合超时（秒）
 const MAX_ROUNDS = 99;       // 最大回合数（防无限循环）
 /** 大乐斗式：玩家回合自动出招前短暂停顿（ms） */
 const AUTO_PLAYER_DELAY_MS = 520;
+/** Demo 试点：自动战斗优先使用已精修武器 */
+const DEMO_WEAPON_ID = 'brick';
+/** 待机帧间隔（ms）— 对齐大乐斗 400–600ms/帧 */
+const IDLE_FRAME_MS = 520;
 
 // 动画时序（ms）—— 对齐Q宠大乐斗 v2.3
 const TIMING = {
@@ -56,7 +62,7 @@ Page({
     result: null,
 
     // 投掷物飞行
-    flying: { active: false, icon: '', img: '', fromLeft: true, flightKind: 'straight' },
+    flying: { active: false, icon: '', img: '', weaponId: '', fromLeft: true, flightKind: 'straight' },
     // 伤害飘字
     hitFloater: { show: false, value: 0, strong: false, align: 'enemy' },
     // 战斗气泡
@@ -75,6 +81,12 @@ Page({
     enemyBadgeSrc: '',
     playerStageSrc: '',
     enemyStageSrc: '',
+    playerStageSrcA: '',
+    playerStageSrcB: '',
+    playerStageActive: 'a',
+    enemyStageSrcA: '',
+    enemyStageSrcB: '',
+    enemyStageActive: 'a',
     // 武器图标 src
     weaponImages: {},
     /** true：随机武器 + 自动投掷（Q宠大乐斗式）；传参 manual=1 关闭 */
@@ -89,9 +101,11 @@ Page({
   _playerStats: null,
   _enemyStats: null,
   _animating: false,          // 动画锁，防连点
-  _idleAnimTimer: null,       // 待机呼吸动画定时器
+  _idleAnimTimer: null,
+  _playerIdleFrames: ['idle'],
+  _enemyIdleFrames: ['idle'],
   timerId: null,
-  _timerList: [],             // 追踪所有 setTimeout
+  _timerList: [],
 
   // ── 工具：安全的 setTimeout（便于清理） ──
   _st(cb, ms) {
@@ -109,6 +123,60 @@ Page({
     this._timerList = [];
   },
 
+  // ── 舞台图：双缓冲交叉淡入，避免硬切闪白 ──
+  _setStageSrc(side, url, opts) {
+    const options = opts || {};
+    const useFade = options.fade !== false;
+    const patch = {};
+    if (side === 'player') {
+      patch.playerStageSrc = url;
+      patch['player.stagePortraitUrl'] = url;
+      if (!useFade || !this.data.playerStageSrcA) {
+        patch.playerStageSrcA = url;
+        patch.playerStageSrcB = url;
+        patch.playerStageActive = 'a';
+      } else if (this.data.playerStageActive === 'a') {
+        patch.playerStageSrcB = url;
+        patch.playerStageActive = 'b';
+      } else {
+        patch.playerStageSrcA = url;
+        patch.playerStageActive = 'a';
+      }
+    } else {
+      patch.enemyStageSrc = url;
+      patch['enemy.stagePortraitUrl'] = url;
+      if (!useFade || !this.data.enemyStageSrcA) {
+        patch.enemyStageSrcA = url;
+        patch.enemyStageSrcB = url;
+        patch.enemyStageActive = 'a';
+      } else if (this.data.enemyStageActive === 'a') {
+        patch.enemyStageSrcB = url;
+        patch.enemyStageActive = 'b';
+      } else {
+        patch.enemyStageSrcA = url;
+        patch.enemyStageActive = 'a';
+      }
+    }
+    this.setData(patch);
+  },
+
+  _preloadStageImages() {
+    const urls = [
+      ...listStagePoseUrls(this._playerGender, this._playerKey),
+      ...listStagePoseUrls(this._enemyGender, this._enemyKey),
+      ...ALL_WEAPONS.map(w => w.img)
+    ];
+    const seen = new Set();
+    urls.forEach(src => {
+      if (!src || seen.has(src)) return;
+      seen.add(src);
+      wx.getImageInfo({
+        src,
+        fail: () => {}
+      });
+    });
+  },
+
   // ── 帧动画切换 ──
   _setPose(side, pose) {
     const g = side === 'player' ? this._playerGender : this._enemyGender;
@@ -116,42 +184,46 @@ Page({
     const url = stagePoseUrlForZodiac(g, k, pose);
     const patch = {};
     if (side === 'player') {
-      patch.playerStageSrc = url;
-      patch['player.stagePortraitUrl'] = url;
       patch.playerPose = pose;
     } else {
-      patch.enemyStageSrc = url;
-      patch['enemy.stagePortraitUrl'] = url;
       patch.enemyPose = pose;
     }
     this.setData(patch);
+    const isIdlePose = pose === 'idle' || pose === 'idle1' || pose === 'idle2';
+    this._setStageSrc(side, url, { fade: isIdlePose });
   },
 
-  // ── 待机呼吸动画（让角色活起来） ──
+  _advanceIdleFrame(side) {
+    const g = side === 'player' ? this._playerGender : this._enemyGender;
+    const k = side === 'player' ? this._playerKey : this._enemyKey;
+    const seq = side === 'player' ? this._playerIdleFrames : this._enemyIdleFrames;
+    if (seq.length < 2) return;
+    const key = side === 'player' ? '_idleIdxPlayer' : '_idleIdxEnemy';
+    this[key] = ((this[key] || 0) + 1) % seq.length;
+    const frame = seq[this[key]];
+    const url = stagePoseUrlForZodiac(g, k, frame);
+    this._setStageSrc(side, url, { fade: true });
+  },
+
+  // ── 待机：CSS 呼吸 + 多帧慢循环（仅有多帧差分的角色） ──
   _startIdleAnim() {
     this._stopIdleAnim();
-    const IDLE_FRAMES = ['idle', 'idle1', 'idle', 'idle2'];
-    let idx = 0;
+    this._idleIdxPlayer = 0;
+    this._idleIdxEnemy = 0;
 
     const tick = () => {
-      if (!this._idleAnimTimer) return; // 已被 stop
+      if (!this._idleAnimTimer) return;
       if (!this._animating && !this.data.gameOver) {
-        idx = (idx + 1) % IDLE_FRAMES.length;
-        const frame = IDLE_FRAMES[idx];
-        const patch = {};
-        if (this.data.playerPose === 'idle') {
-          const url = stagePoseUrlForZodiac(this._playerGender, this._playerKey, frame);
-          if (url) patch.playerStageSrc = url;
+        if (this.data.playerPose === 'idle' && this._playerIdleFrames.length > 1) {
+          this._advanceIdleFrame('player');
         }
-        if (this.data.enemyPose === 'idle') {
-          const url = stagePoseUrlForZodiac(this._enemyGender, this._enemyKey, frame);
-          if (url) patch.enemyStageSrc = url;
+        if (this.data.enemyPose === 'idle' && this._enemyIdleFrames.length > 1) {
+          this._advanceIdleFrame('enemy');
         }
-        if (Object.keys(patch).length > 0) this.setData(patch);
       }
-      this._idleAnimTimer = setTimeout(tick, 680);
+      this._idleAnimTimer = setTimeout(tick, IDLE_FRAME_MS);
     };
-    this._idleAnimTimer = setTimeout(tick, 680);
+    this._idleAnimTimer = setTimeout(tick, IDLE_FRAME_MS);
   },
 
   _stopIdleAnim() {
@@ -374,6 +446,7 @@ Page({
           active: true,
           icon: item.label,
           img: item.img || '',
+          weaponId: item.id || '',
           fromLeft: isPlayer,
           flightKind: item.flightKind || 'straight'
         }
@@ -386,7 +459,7 @@ Page({
 
         // 4. 清除飞行
         this.setData({
-          flying: { active: false, icon: '', img: '', fromLeft: true, flightKind: 'straight' }
+          flying: { active: false, icon: '', img: '', weaponId: '', fromLeft: true, flightKind: 'straight' }
         });
 
         // 5. 结果反馈 (TIMING.HIT_RESULT)
@@ -524,7 +597,8 @@ Page({
   _autoPlayerThrow() {
     if (this.data.gameOver || !this.data.isMyTurn || this._animating) return;
     if (!this.data.autoBattle) return;
-    const pick = ALL_WEAPONS[Math.floor(Math.random() * ALL_WEAPONS.length)];
+    const demoBrick = ALL_WEAPONS.find(w => w.id === DEMO_WEAPON_ID);
+    const pick = demoBrick || ALL_WEAPONS[Math.floor(Math.random() * ALL_WEAPONS.length)];
     this.setData({
       selectedThrowable: pick,
       phase: 'animating',
@@ -621,6 +695,8 @@ Page({
     this._playerKey = playerKey;
     this._playerGender = playerGender;
     this._playerStats = ZODIAC_STATS[playerKey] || ZODIAC_STATS['aquarius'];
+    this._playerIdleFrames = getIdleFrameSequence(playerGender, playerKey);
+    this._enemyIdleFrames = [];
 
     // 确定对手
     let enemyKey = 'leo';
@@ -634,6 +710,7 @@ Page({
     this._enemyKey = enemyKey;
     this._enemyGender = enemyGender;
     this._enemyStats = ZODIAC_STATS[enemyKey] || ZODIAC_STATS['leo'];
+    this._enemyIdleFrames = getIdleFrameSequence(enemyGender, enemyKey);
 
     const enemyPortrait = portraitUrlForZodiac(enemyGender, enemyKey);
     const enemyStage = stagePoseUrlForZodiac(enemyGender, enemyKey, 'idle');
@@ -641,6 +718,7 @@ Page({
     // 获取武器配置（直接使用 ALL_WEAPONS）
     const weaponImgMap = {};
     ALL_WEAPONS.forEach(w => { weaponImgMap[w.id] = w.img; });
+    const demoBrick = ALL_WEAPONS.find(w => w.id === DEMO_WEAPON_ID) || null;
 
     const chapterLv = mode === 'chapter'
       ? Math.min(20, Math.max(1, app.globalData.chapterLevel || 1)) : 0;
@@ -674,13 +752,20 @@ Page({
       enemyBadgeSrc: enemyPortrait,
       playerStageSrc: playerStage,
       enemyStageSrc: enemyStage,
+      playerStageSrcA: playerStage,
+      playerStageSrcB: playerStage,
+      playerStageActive: 'a',
+      enemyStageSrcA: enemyStage,
+      enemyStageSrcB: enemyStage,
+      enemyStageActive: 'a',
       playerPose: 'idle',
-      enemyPose: 'idle'
+      enemyPose: 'idle',
+      selectedThrowable: demoBrick
     });
 
-    // 玩家先手
+    this._preloadStageImages();
     this._startPlayerTurn();
-    this._initCanvas();  // 初始化粒子 Canvas
+    this._initCanvas();
   },
 
   onReady() {
